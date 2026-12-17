@@ -1,18 +1,10 @@
-// import fs from "node:fs/promises";
-// import path from "node:path";
-
-// const carsPath = path.join(import.meta.dirname, "cars.json");
-
-// const carsJson = await fs.readFile(carsPath, "utf-8");
-// const cars = JSON.parse(carsJson);
-// console.log(cars[2].description);
-
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import "dotenv/config";
 
 const app = express();
+const port = process.env.PORT;
 
 app.use(cors({ origin: "*" }));
 app.use(helmet());
@@ -30,21 +22,8 @@ app.use((req, res, next) => {
 });
 
 app.get("/", (req, res) => {
+  throw new Error("Very bad error!");
   res.status(200).json({ message: "Hello" });
-});
-
-app.get("/profile", (req, res) => {
-  console.log("get profile controller");
-  res.status(200).json({ message: "Profile" });
-});
-
-app.get("/posts/:postId", (req, res) => {
-  res.status(200).json({ msg: `Post ${req.params.postId}` });
-});
-
-app.post("/cars", (req, res) => {
-  console.log(req.body);
-  res.status(201).json({ message: `Car created ${req.body.brand}` });
 });
 
 app.use((req, res) => {
@@ -52,12 +31,13 @@ app.use((req, res) => {
 });
 
 app.use((error, req, res, next) => {
+  const isProd = process.env.NODE_ENV === "production";
+
   res.status(500).json({
-    msg: "Server error",
-    error: error.message,
+    message: isProd ? "Something went wrong 😑" : error.stack,
   });
 });
 
-app.listen(process.env.PORT, () => {
-  console.log(`Web server is running on localhost:${process.env.PORT}`);
+app.listen(port, () => {
+  console.log(`Web server is running on localhost:${port}`);
 });
