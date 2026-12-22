@@ -2,6 +2,10 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import "dotenv/config";
+import { connectMongoDB } from "./db/connectMongoDB.js";
+import { notFoundHandler } from "./middleware/notFoundHandler.js";
+import { errorHandler } from "./middleware/errorHandler.js";
+import studentsRoutes from "./routes/studentsRoutes.js";
 
 const app = express();
 const port = process.env.PORT;
@@ -11,32 +15,12 @@ app.use(helmet());
 // Додає req.body
 app.use(express.json());
 
-app.use((req, res, next) => {
-  console.log("path middleware", req.method, req.url);
-  next();
-});
+app.use(studentsRoutes);
 
-app.use((req, res, next) => {
-  console.log("time middleware", new Date().toLocaleTimeString());
-  next();
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
-app.get("/", (req, res) => {
-  throw new Error("Very bad error!");
-  res.status(200).json({ message: "Hello" });
-});
-
-app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
-});
-
-app.use((error, req, res, next) => {
-  const isProd = process.env.NODE_ENV === "production";
-
-  res.status(500).json({
-    message: isProd ? "Something went wrong 😑" : error.stack,
-  });
-});
+await connectMongoDB();
 
 app.listen(port, () => {
   console.log(`Web server is running on localhost:${port}`);
