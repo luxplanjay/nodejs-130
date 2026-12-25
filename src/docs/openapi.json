@@ -1,0 +1,373 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Students API",
+    "version": "1.0.0",
+    "description": "CRUD API for students."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Students"
+    }
+  ],
+  "paths": {
+    "/students": {
+      "get": {
+        "tags": [
+          "Students"
+        ],
+        "summary": "Get all students",
+        "operationId": "getStudents",
+        "responses": {
+          "200": {
+            "description": "List of students. Empty array if there are none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Student"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Students"
+        ],
+        "summary": "Create a student",
+        "description": "If a required field is missing or a value is invalid, the API currently responds with 500.",
+        "operationId": "createStudent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created student.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Student"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedJson"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/students/{studentId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/StudentId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Students"
+        ],
+        "summary": "Get a student by id",
+        "operationId": "getStudentById",
+        "responses": {
+          "200": {
+            "description": "Found student.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Student"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/StudentNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Students"
+        ],
+        "summary": "Update a student",
+        "description": "Updates only the fields that are sent. A value that cannot be cast to the field type gives 500. The `gender` enum is currently not enforced on update.",
+        "operationId": "updateStudent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentUpdate"
+              },
+              "example": {
+                "age": 21
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student after the update.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Student"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/MalformedJson"
+          },
+          "404": {
+            "$ref": "#/components/responses/StudentNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Students"
+        ],
+        "summary": "Delete a student",
+        "operationId": "deleteStudent",
+        "responses": {
+          "200": {
+            "description": "Deleted student.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Student"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/StudentNotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "StudentId": {
+        "name": "studentId",
+        "in": "path",
+        "required": true,
+        "description": "MongoDB ObjectId of the student. An invalid ObjectId currently gives 500.",
+        "schema": {
+          "type": "string",
+          "example": "6b2eb481d194bfe4a25d9852"
+        }
+      }
+    },
+    "schemas": {
+      "Student": {
+        "type": "object",
+        "required": [
+          "_id",
+          "name",
+          "age",
+          "onDuty",
+          "avgMark",
+          "gender",
+          "createdAt",
+          "updatedAt",
+          "__v"
+        ],
+        "properties": {
+          "_id": {
+            "type": "string",
+            "example": "6b2eb481d194bfe4a25d9852"
+          },
+          "name": {
+            "type": "string",
+            "example": "Anna"
+          },
+          "age": {
+            "type": "number",
+            "example": 20
+          },
+          "onDuty": {
+            "type": "boolean",
+            "default": false
+          },
+          "avgMark": {
+            "type": "number",
+            "example": 9.5
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female",
+              "other"
+            ],
+            "example": "female"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "__v": {
+            "type": "integer",
+            "description": "Mongoose document version.",
+            "example": 0
+          }
+        }
+      },
+      "StudentCreate": {
+        "type": "object",
+        "required": [
+          "name",
+          "age",
+          "avgMark",
+          "gender"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Anna"
+          },
+          "age": {
+            "type": "number",
+            "example": 20
+          },
+          "onDuty": {
+            "type": "boolean",
+            "default": false
+          },
+          "avgMark": {
+            "type": "number",
+            "example": 9.5
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female",
+              "other"
+            ],
+            "example": "female"
+          }
+        }
+      },
+      "StudentUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Anna"
+          },
+          "age": {
+            "type": "number",
+            "example": 20
+          },
+          "onDuty": {
+            "type": "boolean",
+            "default": false
+          },
+          "avgMark": {
+            "type": "number",
+            "example": 9.5
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female",
+              "other"
+            ],
+            "example": "female"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "MalformedJson": {
+        "description": "The request body is not valid JSON. The message is the parser error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Unexpected end of JSON input"
+            }
+          }
+        }
+      },
+      "StudentNotFound": {
+        "description": "No student with this id.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Student not found"
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Any unhandled error, including Mongoose cast and validation errors. If NODE_ENV is not `production`, the message contains the error stack.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "message": "Something went wrong 😑"
+            }
+          }
+        }
+      }
+    }
+  }
+}
